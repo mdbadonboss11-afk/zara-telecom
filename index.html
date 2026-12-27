@@ -1,1 +1,407 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zara Telecom — অফার ও রিচার্জ</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #25d366;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 16px 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { font-size: 20px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    header h1 span { font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
 
+    /* Balance Cards */
+    .balances { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .bal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .bal-card.main { border-top: 4px solid #0f766e; }
+    .bal-card.drive { border-top: 4px solid #2563eb; }
+    .bal-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .bal-amount { font-size: 20px; font-weight: 800; margin: 4px 0; }
+    .bal-note { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+    /* Navigation Tabs */
+    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .nav-btn {
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Topup Box */
+    .topup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .topup-card.show { display: block; }
+    .topup-card h2 { font-size: 18px; margin-bottom: 12px; color: var(--primary-dark); }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+    .input-group input:focus { border-color: var(--primary); }
+    .quick-amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .quick-btn {
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-btn.active { background: #ccfbf1; border-color: var(--primary); color: var(--primary-dark); }
+    .next-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .next-btn:active { background: var(--primary-dark); }
+
+    /* Filters & Search */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: var(--card);
+    }
+    .op-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .op-btn {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .op-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    /* Offer Cards */
+    .note-box {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .offer-list { display: grid; gap: 8px; }
+    .offer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .offer-info { flex: 1; }
+    .offer-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .badge-gp { background: #0078d4; }
+    .badge-robi { background: #e60000; }
+    .badge-airtel { background: #ff0000; }
+    .badge-bl { background: #f97316; }
+    .badge-tt { background: #16a34a; }
+    .offer-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .offer-type { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .offer-actions { text-align: right; min-width: 78px; }
+    .offer-price { font-size: 16px; font-weight: 800; color: var(--primary-dark); margin-bottom: 5px; }
+    .copy-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .copy-btn:active { background: #cbd5e1; }
+
+    /* Floating WhatsApp */
+    .wa-float {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 652px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      padding: 13px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.45);
+      z-index: 30;
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Zara Telecom <span>অফার ও রিচার্জ</span></h1>
+  </header>
+
+  <div class="container">
+    <!-- Top Balances -->
+    <div class="balances">
+      <div class="bal-card main">
+        <div class="bal-label">Main Balance</div>
+        <div class="bal-amount">৳ 0.00</div>
+        <div class="bal-note">শুধুমাত্র রেগুলার প্যাক ও মোবাইল রিচার্জের জন্য</div>
+      </div>
+      <div class="bal-card drive">
+        <div class="bal-label">Drive Balance</div>
+        <div class="bal-amount">৳ 0.00</div>
+        <div class="bal-note">শুধুমাত্র ড্রাইভ অফারের জন্য</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('drive', this)">ড্রাইভ অফার</button>
+      <button class="nav-btn" onclick="switchTab('regular', this)">রেগুলার প্যাক</button>
+      <button class="nav-btn" onclick="switchTab('topup', this)">Topup রিচার্জ</button>
+    </div>
+
+    <!-- Topup Section -->
+    <div id="topupSection" class="topup-card">
+      <h2>Topup — মোবাইল রিচার্জ</h2>
+      <div class="input-group">
+        <label>Mobile number</label>
+        <input type="tel" id="topupNumber" placeholder="01XXXXXXXXX" maxlength="11" />
+      </div>
+      <div class="input-group">
+        <label>পরিমাণ (টাকা)</label>
+        <input type="number" id="topupAmount" value="20" />
+      </div>
+      <div class="quick-amounts">
+        <button class="quick-btn active" onclick="setAmt(20, this)">20</button>
+        <button class="quick-btn" onclick="setAmt(30, this)">30</button>
+        <button class="quick-btn" onclick="setAmt(50, this)">50</button>
+        <button class="quick-btn" onclick="setAmt(100, this)">100</button>
+      </div>
+      <button class="next-btn" onclick="submitTopup()">Next</button>
+    </div>
+
+    <!-- Offers Section -->
+    <div id="offersSection">
+      <input type="text" id="searchInput" class="search-box" placeholder="অফার খুঁজুন (যেমন: 50 জিবি, 1000 মিনিট, GP)..." oninput="renderOffers()" />
+      <div class="op-filters">
+        <button class="op-btn active" onclick="setOp('all', this)">সবগুলো</button>
+        <button class="op-btn" onclick="setOp('GP', this)">গ্রামীণফোন</button>
+        <button class="op-btn" onclick="setOp('Robi', this)">রবি</button>
+        <button class="op-btn" onclick="setOp('Airtel', this)">এয়ারটেল</button>
+        <button class="op-btn" onclick="setOp('BL', this)">বাংলালিংক</button>
+        <button class="op-btn" onclick="setOp('TT', this)">টেলিটক</button>
+      </div>
+      <div id="noteBox" class="note-box">
+        <b>ফ্যামিলি প্যাক নোট:</b> GP-তে ৩২ দিন আগে নিলে MyGP → Account → Manage family → Leave family করে আবার হিট করুন। রবি/এয়ারটেলে ইমারজেন্সি লোন পরিশোধ ও রিচার্জের মেয়াদ থাকতে হবে (আগে নিলে ৩ মাস পর ১ বার)।
+      </div>
+      <div id="offerList" class="offer-list"></div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Support -->
+  <a class="wa-float" href="https://wa.me/8801410743140" target="_blank" rel="noopener">
+    💬 সাপোর্ট WhatsApp: 01410743140
+  </a>
+
+  <div id="toast" class="toast">কপি হয়েছে!</div>
+
+  <script>
+    const offers = [
+      // GP Drive
+      { op: "GP", type: "drive", title: "১০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১১৫" },
+      { op: "GP", type: "drive", title: "১৫০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১৪৮" },
+      { op: "GP", type: "drive", title: "২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১৯২" },
+      { op: "GP", type: "drive", title: "১৯৮ টাকায় ১৫ জিবি ৭ দিন", price: "৳ ১৯৫" },
+      { op: "GP", type: "drive", title: "১৯৯ টাকায় ৮ জিবি ১৫০ মিনিট ৭ দিন", price: "৳ ১৯৫" },
+      { op: "GP", type: "drive", title: "২১৯ টাকায় ৩০ জিবি ৭ দিন", price: "৳ ২১৫" },
+      { op: "GP", type: "drive", title: "২৪৯ টাকায় ৫০ জিবি ৭ দিন", price: "৳ ২৪৫" },
+      { op: "GP", type: "drive", title: "২৫৮ টাকায় ২০ জিবি ২০০ মিনিট ৭ দিন", price: "৳ ২৫২" },
+      { op: "GP", type: "drive", title: "৩০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ২৫৩" },
+      { op: "GP", type: "drive", title: "৪০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৩০৫" },
+      { op: "GP", type: "drive", title: "৫০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৩২০" },
+      { op: "GP", type: "drive", title: "৩১৯ টাকায় ৪২৫ মিনিট ৩০ দিন", price: "৳ ৩২০" },
+      { op: "GP", type: "drive", title: "৪১৯ টাকায় ৬৪০ মিনিট ৩০ দিন", price: "৳ ৩৯৮" },
+      { op: "GP", type: "drive", title: "জিপি ৪০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৪৪২" },
+      { op: "GP", type: "drive", title: "১০ জিবি ২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৪৪২" },
+      { op: "GP", type: "drive", title: "২০ জিবি ৩০ দিন (গিফট প্যাক)", price: "৳ ৪৭৮" },
+      { op: "GP", type: "drive", title: "৫১৯ টাকায় ৮২০ মিনিট ৩০ দিন", price: "৳ ৪৯০" },
+      { op: "GP", type: "drive", title: "জিপি ৫০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৪৯৮" },
+      { op: "GP", type: "drive", title: "২০ জিবি ২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৫১৮" },
+      { op: "GP", type: "drive", title: "৩০ জিবি ৩০ দিন (গিফট প্যাক)", price: "৳ ৫২২" },
+      { op: "GP", type: "drive", title: "জিপি ৪০ জিবি ৪৫০ মিনিট ৩০ দিন (ফ্যামিলি)", price: "৳ ৫২৮" },
+      { op: "GP", type: "drive", title: "৩০ জিবি ৩০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৫৪৮" },
+      { op: "GP", type: "drive", title: "জিপি ৬০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৫৬৫" },
+      { op: "GP", type: "drive", title: "৪০ জিবি ৩০ দিন (গিফট প্যাক)", price: "৳ ৫৭০" },
+      { op: "GP", type: "drive", title: "৬৩৯ টাকায় ১০২০ মিনিট ৩০ দিন", price: "৳ ৬০০" },
+      { op: "GP", type: "drive", title: "জিপি ৫০ জিবি ৫০০ মিনিট ৩০ দিন (ফ্যামিলি)", price: "৳ ৬০৫" },
+      { op: "GP", type: "drive", title: "১০০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৬১৫" },
+      { op: "GP", type: "drive", title: "৫০ জিবি ৩০ দিন (গিফট প্যাক)", price: "৳ ৬২৫" },
+      { op: "GP", type: "drive", title: "৭৯৯ টাকায় ৩৫/৪৫/৭০ জিবি ৬০০ মিনিট ৩০ দিন", price: "৳ ৬৪৫" },
+      { op: "GP", type: "drive", title: "৬৯৯ টাকায় ৩০ জিবি ৫০০ মিনিট ৩০ দিন", price: "৳ ৬৫৫" },
+      { op: "GP", type: "drive", title: "৭৫ জিবি ২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৬৭০" },
+      { op: "GP", type: "drive", title: "৭২৯ টাকায় ১১৬৫ মিনিট + ২০০০ SMS ৩০ দিন", price: "৳ ৬৮৫" },
+      { op: "GP", type: "drive", title: "৭৫ জিবি ৩০ দিন (গিফট প্যাক)", price: "৳ ৬৯০" },
+      { op: "GP", type: "drive", title: "১০০ জিবি ২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৭২০" },
+      { op: "GP", type: "drive", title: "৫০ জিবি ৫০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৭২৫" },
+      { op: "GP", type: "drive", title: "৯৯৯ টাকায় ৫০ জিবি ১৫০০ মিনিট ৩০ দিন", price: "৳ ৭৫৮" },
+      { op: "GP", type: "drive", title: "৭৫ জিবি ৫০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৭৭৩" },
+      { op: "GP", type: "drive", title: "১০০ জিবি ৫০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৮১৪" },
+      { op: "GP", type: "drive", title: "৮৯৮ টাকায় ১৫০/২০০ জিবি ৩০ দিন", price: "৳ ৮৩৩" },
+      { op: "GP", type: "drive", title: "৮৯৯ টাকায় আনলিমিটেড ইন্টারনেট (১৫ mbps) ৩০ দিন", price: "৳ ৯০৫" },
+      { op: "GP", type: "drive", title: "১০৯৯ টাকায় ৭০ জিবি ১৬০০ মিনিট ৩০ দিন", price: "৳ ৯৪০" },
+      { op: "GP", type: "drive", title: "১১৯৯ টাকায় ১২০ জিবি ১৮০০ মিনিট ৩০ দিন", price: "৳ ১০১৭" },
+      { op: "GP", type: "drive", title: "১০০ জিবি ১০০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১১০৫" },
+
+      // Robi Drive
+      { op: "Robi", type: "drive", title: "১৫০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১৫৬" },
+      { op: "Robi", type: "drive", title: "১৫৯ টাকায় ২৫০ মিনিট ৭ দিন", price: "৳ ১৬০" },
+      { op: "Robi", type: "drive", title: "২০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ১৯৭" },
+      { op: "Robi", type: "drive", title: "৩০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২২৩" },
+      { op: "Robi", type: "drive", title: "১০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২২৩" },
+      { op: "Robi", type: "drive", title: "২২৮ টাকায় ৩০ জিবি ৭ দিন", price: "৳ ২৩০" },
+      { op: "Robi", type: "drive", title: "২৪৯ টাকায় ২০ জিবি ২০০ মিনিট ৭ দিন", price: "৳ ২৪৫" },
+      { op: "Robi", type: "drive", title: "৩০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ২৫৮" },
+      { op: "Robi", type: "drive", title: "২০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২৬৩" },
+      { op: "Robi", type: "drive", title: "৫০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২৬৮" },
+      { op: "Robi", type: "drive", title: "৩০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৩৩০" },
+      { op: "Robi", type: "drive", title: "৪০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৩৬৫" },
+      { op: "Robi", type: "drive", title: "১০০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৩৮৫" },
+      { op: "Robi", type: "drive", title: "৫০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৪১২" },
+      { op: "Robi", type: "drive", title: "৪৯৯ টাকায় ৫০/৪০ জিবি ৫০০/৪০০ মিনিট ৩০ দিন", price: "৳ ৫০২" },
+      { op: "Robi", type: "drive", title: "১৫০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৫২৫" },
+      { op: "Robi", type: "drive", title: "৮০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৫৮০" },
+      { op: "Robi", type: "drive", title: "৬৩৯ টাকায় ১০০০ মিনিট ৩০ দিন", price: "৳ ৫৮২" },
+      { op: "Robi", type: "drive", title: "১০০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৬৩০" },
+      { op: "Robi", type: "drive", title: "৬৯৮ টাকায় ৮০ জিবি ৩০ দিন", price: "৳ ৬৩৮" },
+      { op: "Robi", type: "drive", title: "৭৯৯ টাকায় ৭০ জিবি ৮০০ মিনিট ৩০ দিন", price: "৳ ৭২৫" },
+      { op: "Robi", type: "drive", title: "৭৯৮ টাকায় ১০০ জিবি ৩০ দিন", price: "৳ ৭২৫" },
+      { op: "Robi", type: "drive", title: "৮৯৭ টাকায় আনলিমিটেড ইন্টারনেট ৩০ দিন", price: "৳ ৮৩০" },
+      { op: "Robi", type: "drive", title: "৯৮৯ টাকায় ১৫০০ মিনিট ১৫০ দিন", price: "৳ ৮৯০" },
+      { op: "Robi", type: "drive", title: "৯৯৯ টাকায় ৮০/৬০ জিবি ১৫০০ মিনিট ৩০ দিন", price: "৳ ৯০০" },
+      { op: "Robi", type: "drive", title: "১০০ জিবি ১০০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৯১৫" },
+      { op: "Robi", type: "drive", title: "৯৪৮ টাকায় ৫০ জিবি ৯০ দিন", price: "৳ ৯৬৮" },
+
+      // Airtel Drive
+      { op: "Airtel", type: "drive", title: "১০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ৯৯" },
+      { op: "Airtel", type: "drive", title: "১২৯ টাকায় ১৮০ মিনিট ৭ দিন", price: "৳ ১৩০" },
+      { op: "Airtel", type: "drive", title: "১৫৯ টাকায় ২৫০ মিনিট ১০ দিন", price: "৳ ১৫৬" },
+      { op: "Airtel", type: "drive", title: "১৯৯ টাকায় ১০ জিবি ১৫০ মিনিট ৭ দিন", price: "৳ ১৯৬" },
+      { op: "Airtel", type: "drive", title: "৩০০ মিনিট ৩০ দিন (গিফট প্যাক)", price: "৳ ২০৮" },
+      { op: "Airtel", type: "drive", title: "১০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২২৩" },
+      { op: "Airtel", type: "drive", title: "২২৮ টাকায় ৩০ জিবি ১০ দিন", price: "৳ ২২৮" },
+      { op: "Airtel", type: "drive", title: "২৪৯ টাকায় ২০ জিবি ২০০ মিনিট ১০ দিন", price: "৳ ২৫৩" },
+      { op: "Airtel", type: "drive", title: "৫০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ২৬৮" },
+      { op: "Airtel", type: "drive", title: "৩০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৩৩০" },
+      { op: "Airtel", type: "drive", title: "১০০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৩৮৫" },
+      { op: "Airtel", type: "drive", title: "৪০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৪১২" },
+      { op: "Airtel", type: "drive", title: "৫০ জিবি ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৪২২" },
+      { op: "Airtel", type: "drive", title: "৪৯৭ টাকায় ৫০ জিবি ৩০ দিন", price: "৳ ৫০০" },
+      { op: "Airtel", type: "drive", title: "১৫০০ মিনিট ৩০ দিন (ফ্যামিলি প্যাক)", price: "৳ ৫২৫" },
+      { op: "Airtel", type: "drive", title: "৫৯৮ টাকায় ৬০ জিবি ৩০ দিন", price: "৳ ৫৮২" },
+      { op: "Airtel", type: "drive", title: "৬৯৮ টাকায় ১০০/৮০ জিবি ৩০ দিন", price: "৳ ৬৩৮" },
+      { op: "Airtel", type: "drive", title: "৭৯৮ টাকায় ১১০/১৫০ জিবি ৩০ দিন", price: "৳ ৭২৫" },
+      { op: "Airtel", type: "drive", title: "৯৪৮ টাকায় আনলিমিটেড + ১০০০ মিনিট ৩০ দিন", price: "৳ ৮৮০" },
+      { op: "Airtel", type: "drive", title: "৯৯৯ টাকায় ৭৫ জিবি ১৫০০ মিনিট ৩০ দিন", price: "৳ ৯১০" },
+      { op: "Airtel", type: "drive", title: "১০৯৯ টাকায় ৫০ জিবি ১০০০ মিনিট ৩০ দিন", price: "৳ ৯৯০" },
+
+      // Banglalink Drive
+      { op: "BL", type: "drive", title: "১৪৯ টাকায় ২০ জিবি ৩ দিন", price: "৳ ১৪৮" },
+      { op: "BL", type: "drive", title: "১৯৯ টাকায় ১২ জিবি ৭ দিন", price: "৳ ২০২" },
+      { op: "BL", type: "drive", title: "২৪৮ টাকায় ২০ জিবি ৭ দিন", price: "৳ ২৪০" },
+      { op: "BL", type: "drive", title: "২৪৯ টাকায় ৭৫ জিবি ৭ দিন", price: "৳ ২৪৫" },
+      { op: "BL", type: "drive", title: "৩৪৭ টাকায় ৫০০ মিনিট ৩০ দিন", price: "৳ ৩৩৫" },
+      { op: "BL", type: "drive", title: "৪৯৭ টাকায় ৭৫০ মিনিট ৩০ দিন", price: "৳ ৪৪৮" },
+      { op: "BL", type: "drive", title: "৪৯৮ টাকায় ৩০ জিবি ৩০ দিন", price: "৳ ৪৮২" },
+      { op: "BL", type: "drive", title: "৫৪৮ টাকায় ৩০ জিবি ২৫০ মিনিট ৩০ দিন", price: "৳ ৫২৫" },
+      { op: "BL", type: "drive", title: "৬৯৮ টাকায় ৭৫ জিবি ৩০ দিন", price: "৳ ৬৪০" },
+      { op: "BL", type: "drive", title: "৭৪৮ টাকায় ৭৫ জিবি ৫০০/১০০০ মিনিট ৩০ দিন", price: "৳ ৬৬৮" },
+      { op: "BL", type: "drive", title: "৮৯৮ টাকায় ১৫০ জিবি ৩০ দিন", price: "৳ ৮০০" },
+      { op: "BL", type: "drive", title: "৯৯৯ টাকায় ১০০০ জিবি ৩০ দিন", price: "৳ ৮৮৫" },
+      { op: "BL", type: "drive", title: "১০৯৯ টাকায় ১৫০ জিবি ১৫০০ মিনিট ৩০ দিন", price: "৳ ৯৬৫" },
+
+      // Regular Packs
+      { op: "GP", type: "regular", title: "৩/৫ জিবি (৩ দিন)", price: "৳ ১০২" },
+      { op: "GP", type: "regular", title: "৭ জিবি (৩ দিন)", price: "৳ ১২২" },
+      { op: "GP", type: "regular", title: "১৫/২০ জিবি (৭ দিন)", price: "৳ ২০৪" },
+      { op: "GP", type: "
